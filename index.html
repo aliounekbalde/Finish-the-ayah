@@ -86,6 +86,7 @@ select,input[type=number],input[type=text],textarea{width:100%;background:var(--
     <div class="stat"><b id="stBest">0</b><span>best run</span></div>
     <div class="stat"><b id="stAcc">–</b><span>accuracy</span></div>
   </div>
+  <div style="text-align:end"><button class="link" id="resetBtn" style="font-size:13px">Reset streaks</button></div>
   <div class="review" id="reviewBox" hidden><span id="reviewTxt"></span><button class="btn" id="reviewGo">Practise them</button></div>
 
   <div class="sec">
@@ -249,6 +250,24 @@ textarea{min-height:80px;resize:vertical;font-size:15px}
   <div class="ctrl"><button class="btn gold" id="again">New quiz, same settings</button><button class="btn" id="retryMissed">Retry the ones I missed</button><button class="btn" id="settings">Change settings</button></div>
   <div class="list" id="list"></div>
 </main>
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px;z-index:20}
+.modal .box{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%}
+.modal h3{margin:0 0 8px;font-size:19px}
+.modal p{margin:0 0 12px;color:#cfc9ba;font-size:15px}
+.modal label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.btn.red{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.red:disabled{opacity:.35}
+</style>
+<div class="modal" id="resetModal" hidden role="dialog" aria-modal="true" aria-labelledby="resetH">
+  <div class="box">
+    <h3 id="resetH">Reset your streaks?</h3>
+    <p id="resetTxt"></p>
+    <label for="resetIn">Type <b>RESET</b> to confirm</label>
+    <input type="text" id="resetIn" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="ctrl" style="justify-content:flex-end"><button class="btn" id="resetNo">Cancel</button><button class="btn red" id="resetYes" disabled>Reset</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"><svg><use href="#fl"/></svg><span id="toastTxt"></span></div>
 
 <script src="engine.js"></script>
@@ -731,6 +750,21 @@ document.addEventListener('keydown', e => {
   if (/^[1-4]$/.test(e.key) && quiz.ans === 'mc' && !quiz.locked) answerMC(+e.key - 1);
   if (e.key === 'Enter' && !$('next').hidden) { e.preventDefault(); nextQ(); }
 });
+// reset streaks, with a check so a stray tap can't do it
+$('resetBtn').onclick = () => {
+  const alive = ST.lastDay === today() || ST.lastDay === yesterday();
+  $('resetTxt').textContent = 'Days in a row (' + (alive ? ST.days : 0) + ') and best run (' + ST.best + ') go back to 0. Your accuracy, notes and review list stay. This can’t be undone.';
+  $('resetIn').value = ''; $('resetYes').disabled = true; $('resetModal').hidden = false; $('resetIn').focus();
+};
+$('resetIn').oninput = () => { $('resetYes').disabled = $('resetIn').value.trim().toUpperCase() !== 'RESET'; };
+$('resetNo').onclick = () => { $('resetModal').hidden = true; };
+$('resetModal').onclick = e => { if (e.target === $('resetModal')) $('resetModal').hidden = true; };
+$('resetYes').onclick = () => {
+  if ($('resetIn').value.trim().toUpperCase() !== 'RESET') return;
+  ST.best = 0; ST.days = 0; ST.lastDay = ''; store.set('stats', ST);
+  $('resetModal').hidden = true; paintStats(); toast('Streaks reset');
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('resetModal').hidden) $('resetModal').hidden = true; });
 window.FTA = { get quiz() { return quiz; } };
 
 // ---------- boot ----------
