@@ -86,7 +86,7 @@ select,input[type=number],input[type=text],textarea{width:100%;background:var(--
     <div class="stat"><b id="stBest">0</b><span>best run</span></div>
     <div class="stat"><b id="stAcc">–</b><span>accuracy</span></div>
   </div>
-  <div style="text-align:end"><button class="link" id="resetBtn" style="font-size:13px">Reset best run &amp; accuracy</button></div>
+  <div style="text-align:end"><button class="link" id="resetBtn" style="font-size:13px">Reset accuracy</button></div>
   <div class="review" id="reviewBox" hidden><span id="reviewTxt"></span><button class="btn" id="reviewGo">Practise them</button></div>
 
   <div class="sec">
@@ -261,7 +261,7 @@ textarea{min-height:80px;resize:vertical;font-size:15px}
 </style>
 <div class="modal" id="resetModal" hidden role="dialog" aria-modal="true" aria-labelledby="resetH">
   <div class="box">
-    <h3 id="resetH">Reset best run and accuracy?</h3>
+    <h3 id="resetH">Reset accuracy?</h3>
     <p id="resetTxt"></p>
     <label for="resetIn">Type <b>RESET</b> to confirm</label>
     <input type="text" id="resetIn" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -755,7 +755,7 @@ document.addEventListener('keydown', e => {
 });
 // reset streaks, with a check so a stray tap can't do it
 $('resetBtn').onclick = () => {
-  $('resetTxt').textContent = 'Best run (' + ST.best + ') and accuracy (' + (ST.total ? Math.round(ST.right / ST.total * 100) + '%' : '–') + ') start again from zero. Your days-in-a-row streak, notes and review list stay. This can’t be undone.';
+  $('resetTxt').textContent = 'Your accuracy (' + (ST.total ? Math.round(ST.right / ST.total * 100) + '%' : '–') + ') starts again from zero. Your best run (' + ST.best + '), days in a row, notes and review list stay. This can’t be undone.';
   $('resetIn').value = ''; $('resetYes').disabled = true; $('resetModal').hidden = false; $('resetIn').focus();
 };
 $('resetIn').oninput = () => { $('resetYes').disabled = $('resetIn').value.trim().toUpperCase() !== 'RESET'; };
@@ -763,8 +763,8 @@ $('resetNo').onclick = () => { $('resetModal').hidden = true; };
 $('resetModal').onclick = e => { if (e.target === $('resetModal')) $('resetModal').hidden = true; };
 $('resetYes').onclick = () => {
   if ($('resetIn').value.trim().toUpperCase() !== 'RESET') return;
-  ST.best = 0; ST.right = 0; ST.total = 0; store.set('stats', ST);
-  $('resetModal').hidden = true; paintStats(); toast('Best run and accuracy reset');
+  ST.right = 0; ST.total = 0; store.set('stats', ST);
+  $('resetModal').hidden = true; paintStats(); toast('Accuracy reset');
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('resetModal').hidden) $('resetModal').hidden = true; });
 window.FTA = { get quiz() { return quiz; } };
