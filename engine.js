@@ -63,6 +63,11 @@
       idx[(si + 1) + ':' + (ai + 1)] = ayahs.length;
       ayahs.push({ s: si + 1, a: ai + 1, U, N });
     }));
+    // ayahs that appear word for word more than once (e.g. 2:134 = 2:141, the refrain of Ar-Rahman):
+    // after one of these, "what comes next?" has more than one right answer, so it is never asked
+    const seenTxt = new Map();
+    for (const ay of ayahs) { const t = ay.N.join(' '); seenTxt.set(t, (seenTxt.get(t) || 0) + 1); }
+    for (const ay of ayahs) ay.dup = seenTxt.get(ay.N.join(' ')) > 1;
     Q = { chapters: data.c, ayahs, idx };
     return Q;
   }
@@ -303,8 +308,8 @@
       const prev = Q.ayahs[i - 1] && Q.ayahs[i - 1].s === ay.s ? Q.ayahs[i - 1] : null;
       if (ay.N.length < 2 && !prev) continue;
       const next = Q.ayahs[i + 1] && Q.ayahs[i + 1].s === ay.s ? Q.ayahs[i + 1] : null;
-      if (cfg.mode === 'wasl' && !next) continue;
-      const c = chooseCut(ay, !!prev, level, rng);
+      if (cfg.mode === 'wasl' && (!next || ay.dup)) continue;   // repeated ayah: its next ayah is ambiguous
+      const c = chooseCut(ay, !!prev && !prev.dup, level, rng);
       if (c == null) continue;                          // no natural place to stop: skip this ayah
       const k = ay.N.length - c;
       pool.push({ i, k, score: confusability(i) });
