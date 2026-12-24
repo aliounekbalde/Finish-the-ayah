@@ -174,6 +174,101 @@
     return chosen.map(c => ({ u: c.u, n: c.n, ref: Q.ayahs[c.i].s + ':' + Q.ayahs[c.i].a }));
   }
 
+  // ---------- natural pauses & closing clauses ----------
+  // Stop marks after which pausing is allowed: ۖ (صلى) ۗ (قلى) ۘ (م, required) ۚ (ج) ۛ (mu'anaqa).
+  // ۙ (لا) means DO NOT stop here, and ۜ is a saktah, so neither ever counts as a pause.
+  const PAUSE = /[\u06D6\u06D7\u06D8\u06DA\u06DB]/, NOSTOP = /[\u06D9\u06DC]/;
+  // common openings of a closing clause, used where an ayah has no pause mark before its ending
+  const CLOSERS = ['وكان الله', 'كان الله', 'ان الله', 'فان الله', 'وان الله', 'والله', 'ان ربك', 'فان ربك', 'وان ربك',
+    'ان في ذلك', 'الا انهم', 'ولكن', 'لعلكم', 'لعلهم', 'اولئك', 'واولئك', 'فاولئك', 'وما الله', 'وما ربك', 'كذلك', 'فبئس', 'وبئس', 'انه هو', 'انك انت'];
+  // Every place in the ayah where the hidden part may start (index of the first hidden word).
+  function cutPoints(ay) {
+    const n = ay.U.length, cuts = new Set();
+    for (let i = 0; i < n - 1; i++) {
+      if (NOSTOP.test(ay.U[i])) continue;
+      if (PAUSE.test(ay.U[i])) cuts.add(i + 1);
+    }
+    for (let c = 1; c < n; c++) {
+      if (NOSTOP.test(ay.U[c - 1])) continue;                 // never right after a "do not stop" mark
+      const two = ay.N.slice(c, c + 2).join(' '), one = ay.N[c], three = ay.N.slice(c, c + 3).join(' ');
+      if (c >= 2 && c >= n - 8 && (CLOSERS.includes(one) || CLOSERS.includes(two) || CLOSERS.includes(three))) cuts.add(c);
+    }
+    return [...cuts].sort((a, b) => a - b);
+  }
+  // all closing clauses in the Quran (from a pause/closer to the end of the ayah), indexed by first word
+  let tails = null, tailByFirst = null, tailByWord = null;
+  function buildTails() {
+    tails = []; tailByFirst = new Map(); tailByWord = new Map();
+    Q.ayahs.forEach((ay, i) => {
+      const cs = cutPoints(ay); cs.push(0);
+      for (const c of cs) {
+        const len = ay.N.length - c; if (len < 1 || len > 14) continue;
+        const t = { i, c, N: ay.N.slice(c), U: ay.U.slice(c) }; t.n = t.N.join(' ');
+        const id = tails.push(t) - 1;
+        const f = t.N[0];
+        if (!tailByFirst.has(f)) tailByFirst.set(f, []); tailByFirst.get(f).push(id);
+        for (const w of new Set(t.N.slice(1))) { if (!tailByWord.has(w)) tailByWord.set(w, []); tailByWord.get(w).push(id); }
+      }
+    });
+  }
+  const strip = w => w.replace(/[\u06D6-\u06DC]/g, '').trim();
+  // Options that all start the way the answer starts (so they fit the sentence) and differ in the ending.
+  function endingOptions(HN, HU, exIdx, level, rng) {
+    if (!tails) buildTails();
+    const H = HN.join(' '), L = HN.length, seen = new Set([H]), cands = [];
+    const add = (N, U, ref, real) => {
+      const n = N.join(' ');
+      if (seen.has(n) || !N.length) return; seen.add(n);
+      if (Math.abs(N.length - L) > Math.max(3, Math.round(L * 0.5))) return;
+      let pre = 0; while (pre < N.length && pre < L && N[pre] === HN[pre]) pre++;
+      const sim = simOf(n, H, HN) + (real ? 0.02 : 0);
+      cands.push({ n, u: U.map(strip).join(' '), ref, pre, sim });
+    };
+    // 1) real closing clauses that begin with the same word
+    for (const id of tailByFirst.get(HN[0]) || []) {
+      const t = tails[id]; if (t.i === exIdx) continue;
+      add(t.N, t.U, Q.ayahs[t.i].s + ':' + Q.ayahs[t.i].a, true);
+    }
+    // 2) keep the answer's own start and swap in another clause's ending at a shared word
+    //    e.g. ألا إنهم هم المفسدون ولكن لا | يعلمون  (2:12 start + 2:13 ending)
+    let budget = 4000;
+    for (let j = 1; j < L - 0 && budget > 0; j++) {
+      for (const id of tailByWord.get(HN[j]) || []) {
+        if (--budget <= 0) break;
+        const t = tails[id]; if (t.i === exIdx) continue;
+        // join only where two words in a row match (e.g. "ولكن لا", "كل شيء"), so the result stays grammatical
+        let p = -1;
+        for (let x = 1; x < t.N.length - 1; x++) if (t.N[x] === HN[j] && t.N[x - 1] === HN[j - 1]) { p = x; break; }
+        if (p < 1) continue;
+        const tailLen = t.N.length - p - 1;
+        if (Math.abs(j + 1 + tailLen - L) > 1) continue;      // keep spliced options the same length (±1 word)
+        add(HN.slice(0, j + 1).concat(t.N.slice(p + 1)), HU.slice(0, j + 1).concat(t.U.slice(p + 1)), null, false);
+      }
+    }
+    cands.sort((a, b) => (b.pre > 0) - (a.pre > 0) || b.sim - a.sim);
+    let band;
+    if (level === 'hard') band = cands.slice(0, 6);
+    else if (level === 'medium') band = cands.slice(1, 12);
+    else band = cands.slice(3, 30);
+    if (band.length < 3) band = cands.slice(0, 12);
+    const lim = level === 'hard' ? 0.97 : 0.9, out = [];
+    for (const c of shuffle(band.slice(), rng)) { if (out.length === 3) break; if (!out.some(o => dice(o.n, c.n) > lim)) out.push(c); }
+    for (const c of cands) { if (out.length === 3) break; if (!out.includes(c) && !out.some(o => dice(o.n, c.n) > lim)) out.push(c); }
+    return { options: out, rivals: cands.slice(0, 5).map(c => ({ n: c.n, ref: c.ref })) };
+  }
+  // pick where the blank starts: a natural pause / closing clause whose length suits the level
+  const SPAN = { easy: [1, 4], medium: [3, 8], hard: [4, 12] };
+  function chooseCut(ay, hasPrev, level, rng) {
+    const n = ay.U.length, [lo, hi] = SPAN[level];
+    const cs = cutPoints(ay).filter(c => n - c <= 14);
+    if (!cs.length && hasPrev && n <= 8) cs.push(0);       // short ayah with no pause: the whole ayah, prompted by the one before
+    if (!cs.length) return null;
+    const fit = cs.filter(c => n - c >= lo && n - c <= hi);
+    if (fit.length) return fit[Math.floor(rng() * fit.length)];
+    const mid = (lo + hi) / 2;
+    return cs.slice().sort((a, b) => Math.abs(n - a - mid) - Math.abs(n - b - mid))[0];
+  }
+
   // ---------- build a quiz ----------
   // cfg: {from:[s,a], to:[s,a], mode:'standard'|'wasl', blocks:[{n, level}], order, seed, prefer:[ "s:a", ...] }
   // Each block is built in turn (e.g. 4 easy warm-up, 4 hard, 4 easy); an ayah is never asked twice.
@@ -186,10 +281,13 @@
     const used = new Set();
     // ayahs you missed before (inside the range) come back first, spread over the quiz
     const prefer = new Set((cfg.prefer || []).map(r => { const [s, a] = r.split(':'); return indexOf(+s, +a); }).filter(i => i != null && i >= lo && i <= hi));
-    let preferLeft = Math.ceil(blocks.reduce((t, b) => t + b.n, 0) * 0.35);
+    // only a couple of review ayahs per quiz, so quizzes stay fresh
+    let preferLeft = Math.min(2, Math.ceil(blocks.reduce((t, b) => t + b.n, 0) * 0.15));
+    // ayahs asked in your recent quizzes are left out while the range has enough others
+    const avoid = new Set((cfg.avoid || []).map(r => { const [s, a] = r.split(':'); return indexOf(+s, +a); }).filter(i => i != null));
     const out = [];
     for (const blk of blocks) {
-      const qs = buildBlock(cfg, blk.level, blk.n, lo, hi, used, prefer, () => preferLeft > 0 ? (preferLeft--, true) : false, rng);
+      const qs = buildBlock(cfg, blk.level, blk.n, lo, hi, used, avoid, prefer, () => preferLeft > 0 ? (preferLeft--, true) : false, rng);
       qs.forEach(q => { q.level = blk.level; });
       out.push(...(cfg.order === 'mushaf' && blocks.length === 1 ? qs.sort((x, y) => indexOf(x.s, x.a) - indexOf(y.s, y.a)) : qs));
     }
@@ -197,9 +295,8 @@
     return out;
   }
 
-  function buildBlock(cfg, level, count, lo, hi, used, prefer, takePrefer, rng) {
-    const [h0, h1] = HIDE[level];
-    const pool = [];
+  function buildBlock(cfg, level, count, lo, hi, used, avoid, prefer, takePrefer, rng) {
+    let pool = [];
     for (let i = lo; i <= hi; i++) {
       if (used.has(i)) continue;
       const ay = Q.ayahs[i];
@@ -207,18 +304,22 @@
       if (ay.N.length < 2 && !prev) continue;
       const next = Q.ayahs[i + 1] && Q.ayahs[i + 1].s === ay.s ? Q.ayahs[i + 1] : null;
       if (cfg.mode === 'wasl' && !next) continue;
-      let k = rnd(rng, h0, h1);
-      k = Math.max(1, Math.min(k, ay.N.length - (prev ? 0 : 1), ay.N.length));
-      if (k >= ay.N.length && !prev) k = ay.N.length - 1;
+      const c = chooseCut(ay, !!prev, level, rng);
+      if (c == null) continue;                          // no natural place to stop: skip this ayah
+      const k = ay.N.length - c;
       pool.push({ i, k, score: confusability(i) });
     }
     if (!pool.length) return [];
+    // drop recently asked ayahs if there are still plenty left to choose from
+    const fresh = pool.filter(p => !avoid.has(p.i) || prefer.has(p.i));
+    if (fresh.length >= Math.max(count * 2, 8)) pool = fresh;
     const ranked = pool.slice().sort((a, b) => a.score - b.score);
     const n = ranked.length;
     let band;
-    if (level === 'easy') band = ranked.slice(0, Math.ceil(n * 0.45));
-    else if (level === 'medium') band = ranked.slice(Math.floor(n * 0.25), Math.ceil(n * 0.8));
-    else band = ranked.slice(Math.floor(n * 0.6));
+    // wide bands, so each quiz draws from many ayahs
+    if (level === 'easy') band = ranked.slice(0, Math.ceil(n * 0.6));
+    else if (level === 'medium') band = ranked.slice(Math.floor(n * 0.2), Math.ceil(n * 0.85));
+    else band = ranked.slice(Math.floor(n * 0.5));
     count = Math.min(count, n);
     if (band.length < count) {
       const extra = level === 'easy' ? ranked : ranked.slice().reverse();
@@ -238,17 +339,20 @@
     const shownCount = ay.U.length - p.k;
     const q = {
       s: ay.s, a: ay.a, k: p.k, words: ay.U.length,
-      prevU: prev && (shownCount < 4) ? prev.U.join(' ') : null,
+      prevU: prev && (shownCount < 3) ? prev.U.join(' ') : null,
       prevA: prev ? prev.a : null,
       shownU: ay.U.slice(0, shownCount).join(' '),
       answerU: endU(ay, p.k), answerN: endN(ay, p.k), steps: [],
     };
     const riv = (target, k, side, ex) => rivals(target, k, side, ex).filter(x => x.sim < 0.995).slice(0, 4)
       .map(x => ({ n: x.n, ref: Q.ayahs[x.i].s + ':' + Q.ayahs[x.i].a }));
+    const eo = endingOptions(ay.N.slice(shownCount), ay.U.slice(shownCount), p.i, level, rng);
+    let dis = eo.options.map(o => ({ u: o.u, n: o.n, ref: o.ref }));
+    if (dis.length < 3) for (const d of pickOptions(q.answerN, p.k, 'end', p.i, level, rng)) { if (dis.length >= 3) break; if (!dis.some(x => x.n === d.n)) dis.push(d); }
     q.steps.push({
       kind: 'end', s: ay.s, a: ay.a, answerU: q.answerU, answerN: q.answerN, blankWord: shownCount + 1,
-      distractors: pickOptions(q.answerN, p.k, 'end', p.i, level, rng),
-      rivals: riv(q.answerN, p.k, 'end', p.i),
+      distractors: dis,
+      rivals: eo.rivals.length >= 2 ? eo.rivals : riv(q.answerN, p.k, 'end', p.i),
     });
     if (cfg.mode === 'wasl') {
       const nx = Q.ayahs[p.i + 1];
