@@ -270,7 +270,7 @@ textarea{min-height:80px;resize:vertical;font-size:15px}
 </div>
 <div class="toast" id="toast"><svg><use href="#fl"/></svg><span id="toastTxt"></span></div>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=1798074365"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -773,7 +773,7 @@ window.FTA = { get quiz() { return quiz; } };
 bindSetup(); paintSetup(); paintStats();
 (async () => {
   try {
-    const [qr, tips] = await Promise.all([fetch('quran.json').then(r => r.json()), fetch('tips.json').then(r => r.json()).catch(() => [])]);
+    const [qr, tips] = await Promise.all([fetch('quran.json?v=1798074365').then(r => r.json()), fetch('tips.json?v=1798074365').then(r => r.json()).catch(() => [])]);
     Engine.load(qr); CH = qr.c; DIV = qr.d; TIPS = tips;
     const opts = CH.map((c, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '. ' + esc(c[1]) + ' · ' + esc(c[0]) + '</option>').join('');
     $('fromS').innerHTML = opts; $('toS').innerHTML = opts;
