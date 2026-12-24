@@ -182,7 +182,7 @@ select,input[type=number],input[type=text],textarea{width:100%;background:var(--
 .heard{min-height:2.2em;color:var(--mute);font-size:20px;line-height:1.8;margin:6px 0}
 .status{font-size:14px;color:var(--mute);min-height:1.4em}
 .marks{font-size:clamp(20px,5.6vw,26px);line-height:2;margin:6px 0}
-.marks .y{color:var(--ok)}.marks .x{color:var(--bad);text-decoration:underline dotted}
+.marks .y{color:var(--ok)}.marks .x{color:var(--bad);text-decoration:underline dotted}.marks .n{color:#6f6b62}
 .verdict{font-weight:700;font-size:18px;margin:6px 0}
 .verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
 .note{background:#1a1712;border:1px solid #3a3220;color:#d9cfb6;border-radius:12px;padding:12px 14px;font-size:14px;text-align:start;margin-top:12px}
@@ -434,12 +434,12 @@ function renderQ() {
   paintDots();
   $('lvlPill').textContent = LV[q.level];
   const recite = quiz.ans === 'recite';
-  $('qHead').textContent = recite && q.steps.length > 1 ? 'Finish & continue' : st.kind === 'next' ? 'Continue the next ayah' : 'Finish the ayah';
+  $('qHead').textContent = st.kind === 'next' ? 'Continue the next ayah' : 'Finish the ayah';
   $('ref').textContent = surahName(q.s) + ' · ' + (st.kind === 'next' ? st.a : q.a);
   $('next').hidden = true; $('after').innerHTML = ''; $('listenTxt').textContent = '';
   $('playBtn').hidden = true;
   if (recite) {
-    $('ayah').innerHTML = ayahHTML(q, { next: q.steps.length > 1 });
+    $('ayah').innerHTML = st.kind === 'next' ? ayahHTML(q, { f1: mark(quiz.results[quiz.i][0]), next: true }) : ayahHTML(q);
     $('opts').hidden = true; $('recite').hidden = false; resetRecite();
   } else {
     $('ayah').innerHTML = st.kind === 'next' ? ayahHTML(q, { f1: mark(quiz.results[quiz.i][0]), next: true }) : ayahHTML(q);
@@ -483,11 +483,11 @@ function answerMC(i) {
 }
 function afterAnswer(st, ok, confusedRef) {
   const q = cur();
-  const last = quiz.i === quiz.qs.length - 1 && (quiz.ans === 'recite' || quiz.step === q.steps.length - 1);
+  const last = quiz.i === quiz.qs.length - 1 && quiz.step === q.steps.length - 1;
   $('next').hidden = false;
-  $('next').textContent = last ? 'See score' : (quiz.ans === 'mc' && quiz.step < q.steps.length - 1) ? 'Continue to next ayah' : 'Next';
+  $('next').textContent = last ? 'See score' : quiz.step < q.steps.length - 1 ? 'Continue to next ayah' : 'Next';
   // what to play: this ayah (and the next one in Wasl recitation)
-  quiz.play = quiz.ans === 'recite' && q.steps.length > 1 ? [[q.s, q.a], [q.steps[1].s, q.steps[1].a]] : [[st.s, st.a]];
+  quiz.play = [[st.s, st.a]];
   $('playBtn').hidden = false;
   if (S.autoplay) playVerses(quiz.play);
   renderAfter(st, ok, confusedRef);
@@ -524,7 +524,7 @@ function renderAfter(st, ok, confusedRef) {
 }
 function nextQ() {
   const q = cur();
-  if (quiz.ans === 'mc' && quiz.step < q.steps.length - 1) { quiz.step++; renderQ(); return; }
+  if (quiz.step < q.steps.length - 1) { quiz.step++; renderQ(); return; }
   quiz.step = 0;
   if (quiz.i < quiz.qs.length - 1) { quiz.i++; renderQ(); } else finish();
 }
@@ -573,14 +573,17 @@ function resetRecite() {
   $('heard').textContent = ''; $('result').innerHTML = ''; $('selfBtns').hidden = true; $('micNote').hidden = true;
   $('typedRow').hidden = true; $('typed').value = ''; $('reciteLinks').hidden = false;
   $('mic').classList.remove('on'); $('mic').disabled = false;
-  $('status').textContent = cur().steps.length > 1 ? 'Tap and recite the ending, then carry on into the next ayah' : 'Tap and recite the missing part';
+  $('status').textContent = cur().steps[quiz.step].kind === 'next' ? 'Tap and recite the start of the next ayah (5 words or more)' : 'Tap and recite the missing part';
   if (!SR) micUnavailable('This browser has no speech recognition.');
 }
 function micUnavailable(why) {
   $('mic').disabled = true; $('micNote').hidden = false;
   $('micNote').textContent = why + ' Voice checking works in Chrome (Android or computer) and Safari (iPhone). You can still recite aloud, tap Show the answer, and mark yourself.';
 }
-const check = tx => cur().steps.map(st => Engine.judge(tx, st.answerN, st.rivals, TH[S.strict], S.strict === 'lenient'));
+const check = tx => {
+  const st = cur().steps[quiz.step], th = TH[S.strict], len = S.strict === 'lenient';
+  return [st.kind === 'next' ? Engine.judgeOpening(tx, st.answerN, st.rivals, th, len, 5) : Engine.judge(tx, st.answerN, st.rivals, th, len)];
+};
 function combos(results) {
   if (!results.length) return [];
   const out = [];
@@ -628,46 +631,45 @@ function stopListening(silent) {
 }
 function grade(res, selfMark) {
   if (quiz.locked) return; quiz.locked = true; stopTimer(); stopListening(true);
-  const q = cur();
-  quiz.results[quiz.i] = selfMark != null ? q.steps.map(() => selfMark) : res.map(r => r.ok);
-  quiz.results[quiz.i].forEach(record);
-  trackAyah(q);
-  const r = quiz.results[quiz.i], okAll = r.every(Boolean);
-  $('ayah').innerHTML = ayahHTML(q, { f1: mark(r[0]), next: q.steps.length > 1, f2: mark(r[1]) });
-  let h = '<div class="verdict ' + (okAll ? 'ok' : 'bad') + '">' + (okAll ? 'Correct — ما شاء الله' : selfMark != null ? 'Marked as missed' : 'Not quite') + '</div>';
+  const q = cur(), st = q.steps[quiz.step];
+  const ok = selfMark != null ? selfMark : res[0].ok;
+  quiz.results[quiz.i][quiz.step] = ok; record(ok);
+  if (quiz.step === q.steps.length - 1) trackAyah(q);
+  const r = quiz.results[quiz.i];
+  $('ayah').innerHTML = st.kind === 'next' ? ayahHTML(q, { f1: mark(r[0]), next: true, f2: mark(r[1]) }) : ayahHTML(q, { f1: mark(r[0]) });
+  let h = '<div class="verdict ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct — ما شاء الله' : selfMark != null ? 'Marked as missed' : 'Not quite') + '</div>';
   let confused = null;
   if (res) {
-    res.forEach((x, i) => {
-      const w = q.steps[i].answerU.split(' '), m = x.marks.length === w.length ? x.marks : w.map(() => x.ok);
-      h += '<div class="marks ar">' + w.map((t, j) => '<span class="' + (m[j] ? 'y' : 'x') + '">' + esc(t) + '</span>').join(' ') + '</div>';
-      if (!x.ok && x.confusedRef) confused = confused || x.confusedRef;
-    });
-    if (confused) h += '<div class="status">That sounded closer to a look-alike ending; see below.</div>';
-    h += '<div class="status">Match: ' + res.map(x => Math.round(x.sim * 100) + '%').join(' · ') + ' (green = heard, red = missing or different)</div>';
+    const x = res[0], w = st.answerU.split(' '), m = x.marks.length === w.length ? x.marks : w.map(() => x.ok);
+    h += '<div class="marks ar">' + w.map((t, j) => '<span class="' + (m[j] === null ? 'n' : m[j] ? 'y' : 'x') + '">' + esc(t) + '</span>').join(' ') + '</div>';
+    if (!x.ok && x.confusedRef) confused = x.confusedRef;
+    if (confused) h += '<div class="status">That sounded closer to a look-alike; see below.</div>';
+    h += '<div class="status">Match: ' + Math.round(x.sim * 100) + '% (green = heard, red = missing or different' + (st.kind === 'next' ? ', grey = more than you needed to say' : '') + ')</div>';
   }
   $('result').innerHTML = h;
   $('reciteLinks').hidden = true; $('typedRow').hidden = true; $('mic').disabled = true; $('status').textContent = '';
   $('selfBtns').hidden = true;
-  if (res && !okAll) { $('selfBtns').hidden = false; $('selfBad').hidden = true; $('selfOk').textContent = '✓ I said it right — count it'; }
+  if (res && !ok) { $('selfBtns').hidden = false; $('selfBad').hidden = true; $('selfOk').textContent = '✓ I said it right — count it'; }
   paintDots();
-  afterAnswer(q.steps[0], okAll, confused);
+  afterAnswer(st, ok, confused);
 }
 function revealRecite() {
   stopListening(true); stopTimer();
-  const q = cur();
-  $('ayah').innerHTML = ayahHTML(q, { f1: 'ok', next: q.steps.length > 1, f2: 'ok' });
+  const q = cur(), st = q.steps[quiz.step], r = quiz.results[quiz.i];
+  $('ayah').innerHTML = st.kind === 'next' ? ayahHTML(q, { f1: mark(r[0]), next: true, f2: 'ok' }) : ayahHTML(q, { f1: 'ok' });
   $('reciteLinks').hidden = true; $('typedRow').hidden = true; $('mic').disabled = true;
   $('selfBtns').hidden = false; $('selfBad').hidden = false; $('selfOk').textContent = '✓ I had it';
   $('status').textContent = 'Did you have it?';
 }
 function overrule() {   // the person says the machine was wrong
-  const q = cur();
-  quiz.results[quiz.i] = q.steps.map(() => true);
-  quiz.streak = quiz.streak + 1; if (quiz.streak > ST.best) ST.best = quiz.streak; quiz.maxRun = Math.max(quiz.maxRun || 0, quiz.streak);
-  ST.right += q.steps.length; store.set('stats', ST);
-  if (MISS[q.s + ':' + q.a]) { MISS[q.s + ':' + q.a].ok++; store.set('miss', MISS); }
-  $('ayah').innerHTML = ayahHTML(q, { f1: 'ok', next: q.steps.length > 1, f2: 'ok' });
-  $('selfBtns').hidden = true; $('status').textContent = 'Counted as correct.'; paintDots();
+  const q = cur(), st = q.steps[quiz.step];
+  quiz.results[quiz.i][quiz.step] = true;
+  ST.right++; quiz.streak++; if (quiz.streak > ST.best) ST.best = quiz.streak; quiz.maxRun = Math.max(quiz.maxRun || 0, quiz.streak); store.set('stats', ST);
+  if (quiz.step === q.steps.length - 1 && MISS[q.s + ':' + q.a]) { const k = q.s + ':' + q.a; if (quiz.results[quiz.i].every(Boolean)) { MISS[k].m = Math.max(0, MISS[k].m - 1); if (!MISS[k].m) delete MISS[k]; } store.set('miss', MISS); }
+  const r = quiz.results[quiz.i];
+  $('ayah').innerHTML = st.kind === 'next' ? ayahHTML(q, { f1: mark(r[0]), next: true, f2: 'ok' }) : ayahHTML(q, { f1: 'ok' });
+  $('selfBtns').hidden = true; $('status').textContent = 'Counted as correct.'; $('result').querySelector('.verdict').className = 'verdict ok'; $('result').querySelector('.verdict').textContent = 'Counted as correct';
+  paintDots();
 }
 
 // ---------- audio (streamed from quran.com's audio servers) ----------
@@ -738,7 +740,7 @@ $('playBtn').onclick = () => {
 };
 $('mic').onclick = () => { if (listening) stopListening(); else startListening(); };
 $('reveal').onclick = revealRecite;
-$('selfOk').onclick = () => { if (!quiz.locked) { quiz.results[quiz.i] = []; grade(null, true); } else overrule(); };
+$('selfOk').onclick = () => { if (!quiz.locked) grade(null, true); else overrule(); };
 $('selfBad').onclick = () => grade(null, false);
 $('typeIt').onclick = () => { $('typedRow').hidden = false; $('typed').focus(); };
 $('typedGo').onclick = () => { const v = $('typed').value.trim(); if (v) grade(check([v])); };

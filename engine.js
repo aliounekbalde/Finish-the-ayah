@@ -462,6 +462,26 @@
     };
   }
 
-  const api = { load, norm, words, dice, levSim, at, build, judge, rivals, diffAyahs, HIDE, NEXT, get data() { return Q; } };
+  // Opening of the next ayah: right as soon as the first few words (5, or all of them if shorter) are said correctly.
+  // Saying more is fine; stopping at a natural pause before the app's cut is fine too.
+  function judgeOpening(transcripts, target, rivalList, threshold, lenient, minWords) {
+    const T = target.split(' '), m = T.length, need = Math.min(minWords || 5, m);
+    let best = null;
+    for (let L = m; L >= need; L--) {
+      const pre = T.slice(0, L).join(' ');
+      // look-alikes only count if they differ within these first L words
+      const riv = (rivalList || []).map(r => (typeof r === 'object' ? r.n : r).split(' ').slice(0, L).join(' ')).filter(r => r !== pre);
+      const j = judge(transcripts, pre, riv, threshold, lenient);
+      const heard = j.marks.filter(Boolean).length;
+      if (j.ok && heard >= need) { best = { ...j, saidWords: L }; break; }
+      if (!best || j.sim > best.sim) best = { ...j, ok: false, saidWords: 0 };
+    }
+    // word marks over the full opening: words beyond what was needed are not counted against you
+    const full = judge(transcripts, target, [], 0, lenient);
+    best.marks = full.marks.map((x, i) => x ? true : (best.ok && i >= best.saidWords) ? null : false);
+    return best;
+  }
+
+  const api = { load, norm, words, dice, levSim, at, build, judge, judgeOpening, rivals, diffAyahs, HIDE, NEXT, get data() { return Q; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
