@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finish the Ayah</title>
+<meta name="description" content="Hifz quiz: complete each ayah by choosing or reciting its ending. Easy, Medium and Hard (mutashabihat), Wasl mode, recitation checking, streaks and tips.">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0e;--card:#15151a;--line:#26262e;--ink:#f2eee4;--mute:#8d887b;--gold:#d8b05a;--gold2:#f0cf7f;--ok:#3fbf7f;--okbg:#123726;--bad:#e2596f;--badbg:#3a1420}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(120% 60% at 50% -10%,#1d1a14 0,var(--bg) 60%) fixed}
+[hidden]{display:none!important}
+.ar{font-family:"Amiri Quran","Amiri","Scheherazade New","Traditional Arabic",serif;direction:rtl;unicode-bidi:isolate}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 70px}
+.eyebrow{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.32em;text-transform:uppercase;margin:6px 0}
+.eyebrow::before,.eyebrow::after{content:"";height:1px;width:28px;background:var(--gold);opacity:.7}
+.pill{display:inline-block;border:1.5px solid var(--gold);color:var(--gold2);border-radius:999px;padding:3px 14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hint{color:var(--mute);font-size:13px;margin:7px 2px 0}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 18px;min-height:46px;font-weight:600}
+.btn.gold{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.link{background:none;border:0;color:var(--gold);text-decoration:underline;font-size:14px;min-height:40px}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+select,input[type=number],input[type=text],textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
+.flame{display:inline-flex;align-items:center;gap:4px;color:var(--gold2);font-weight:700}
+.flame svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="fl" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 1.7c.4 3-1 4.8-2.5 6.5C9.4 10 8 11.6 8 14.3a4 4 0 0 0 8 0c0-1.3-.5-2.4-1.1-3.4 2.4 1 4.1 3.4 4.1 6.1A7 7 0 0 1 5 17c0-4.3 2.6-6.8 4.6-8.7 1.9-1.9 3.4-3.3 3.9-6.6Z"/></symbol></svg>
+
+<style>
+.hero{text-align:center;padding:10px 0 6px}
+.hero h1{font-size:40px;line-height:1.05;margin:10px 0 6px;font-weight:700}
+.hero .ar{font-size:30px;color:var(--gold2);margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.stat b{display:flex;justify-content:center;align-items:center;gap:5px;font-size:24px;color:var(--gold2)}
+.stat b svg{width:18px;height:18px}
+.stat span{font-size:12px;color:var(--mute)}
+.review{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1a1712;border:1px solid #3a3220;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px}
+.sec{margin-top:22px}
+.sec h2{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mode{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:start}
+.mode b{display:block;font-size:17px}
+.mode span{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.mode[aria-pressed=true]{border-color:var(--gold);background:#1c1910}
+.seg{display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;background:none;border:0;border-radius:9px;padding:9px 6px;min-height:44px;color:var(--mute);font-weight:600}
+.seg button small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1405}
+.seg.sm button{min-height:38px;padding:6px;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;margin-bottom:8px;align-items:center}
+.row label{grid-column:1/-1;font-size:12px;color:var(--mute);margin-bottom:-4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--mute);font-size:13px;min-height:36px}
+.blocks{display:grid;gap:8px;margin-top:10px}
+.blk{display:grid;grid-template-columns:62px 80px minmax(0,1fr) 40px;gap:8px;align-items:center}
+.blk .q{color:var(--mute);font-size:13px}
+.blk button{background:none;border:0;color:var(--mute);min-height:44px;font-size:18px}
+.opts2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opts2 label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.check{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.check small{display:block;color:var(--mute);font-size:12px}
+.go{display:block;width:100%;margin-top:24px;background:var(--gold);color:#1a1405;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;min-height:52px}
+.go:disabled{opacity:.6}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1em}
+</style>
+<main class="wrap" id="setup">
+  <div class="hero">
+    <div class="eyebrow">Finish the ayah</div>
+    <h1>Hifz quiz</h1>
+    <div class="ar">أَكْمِلِ ٱلْآيَةَ</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b><svg><use href="#fl"/></svg><span id="stDay">0</span></b><span>days in a row</span></div>
+    <div class="stat"><b id="stBest">0</b><span>best run</span></div>
+    <div class="stat"><b id="stAcc">–</b><span>accuracy</span></div>
+  </div>
+  <div class="review" id="reviewBox" hidden><span id="reviewTxt"></span><button class="btn" id="reviewGo">Practise them</button></div>
+
+  <div class="sec">
+    <h2>Mode</h2>
+    <div class="grid2" id="modeBtns">
+      <button class="mode" data-v="standard"><b>Standard</b><span>Finish the ending of the ayah</span></button>
+      <button class="mode" data-v="wasl"><b>Wasl</b><span>Finish the ending, then carry on into the next ayah</span></button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Difficulty</h2>
+    <div class="seg sm" id="dmBtns"><button data-v="single">Same for all</button><button data-v="mix">Mix by question</button></div>
+    <div id="singleBox" style="margin-top:8px">
+      <div class="seg" id="lvlBtns">
+        <button data-v="easy">Easy<small>fewer words</small></button>
+        <button data-v="medium">Medium<small>more words</small></button>
+        <button data-v="hard">Hard<small>long + look-alikes</small></button>
+      </div>
+      <div class="row" style="margin-top:10px;grid-template-columns:minmax(0,1fr) 92px"><label for="count">Questions</label><span class="hint" style="margin:0">How many questions</span><input id="count" type="number" min="1" max="60" inputmode="numeric"></div>
+    </div>
+    <div id="mixBox">
+      <div class="blocks" id="blocks"></div>
+      <div class="chips"><button id="addBlk">+ Add block</button><button data-p="warm">Warm-up → Hard → Cool-down</button><button data-p="build">Build up</button></div>
+    </div>
+    <div class="hint" id="lvlHint"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Answer by</h2>
+    <div class="seg" id="ansBtns"><button data-v="mc">Multiple choice</button><button data-v="recite">Recitation</button></div>
+    <div class="hint" id="ansHint"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Range</h2>
+    <div class="seg sm" id="rtBtns"><button data-v="surah">Surah</button><button data-v="juz">Juz</button><button data-v="hizb">Hizb</button><button data-v="manzil">Manzil</button></div>
+    <div id="surahBox" style="margin-top:10px">
+      <div class="row"><label for="fromS">From</label><select id="fromS"></select><input id="fromA" type="number" min="1" inputmode="numeric" aria-label="From ayah"></div>
+      <div class="row"><label for="toS">To</label><select id="toS"></select><input id="toA" type="number" min="1" inputmode="numeric" aria-label="To ayah"></div>
+      <div class="chips" style="margin-top:0"><button id="wholeSurah">Whole surah</button></div>
+    </div>
+    <div id="divBox" style="margin-top:10px"><select id="divSel" aria-label="Section"></select><div class="hint" id="divHint"></div></div>
+  </div>
+
+  <div class="sec opts2">
+    <div><label for="reciter">Reciter</label><select id="reciter"></select></div>
+    <div><label for="timer">Timer</label><select id="timer"><option value="0">Off</option><option value="15">15 s</option><option value="25">25 s</option><option value="45">45 s</option></select></div>
+    <div><label for="order">Order</label><select id="order"><option value="random">Shuffled</option><option value="mushaf">Mushaf order</option></select></div>
+    <div id="strictWrap"><label for="strict">Recitation check</label><select id="strict"><option value="lenient">Lenient</option><option value="normal">Normal</option><option value="strict">Strict</option></select></div>
+  </div>
+  <label class="check"><input type="checkbox" id="listenFirst"><span>Listen, then finish<small>The reciter plays the ayah and stops at the blank</small></span></label>
+  <label class="check"><input type="checkbox" id="autoplay"><span>Play the full ayah after each answer</span></label>
+
+  <button class="go" id="start">Start</button>
+  <div class="err" id="setupErr" role="alert"></div>
+</main>
+
+<style>
+#quiz{text-align:center}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:6px}
+.top button{background:none;border:0;color:var(--mute);font-size:14px;min-height:44px;padding:0 4px}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:#3a3a42}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{background:var(--gold)}
+.meta{display:flex;justify-content:center;align-items:center;gap:10px}
+.ref{color:var(--mute);font-size:13px;margin:6px 0 2px}
+.ayah{font-size:clamp(24px,6.4vw,31px);line-height:2.1;margin:10px 0 4px;text-align:center}
+.ayah .prev{color:#6f6b62;display:block;font-size:.82em;line-height:2}
+.ayah .blank{display:inline-block;min-width:90px;border-bottom:2px solid var(--gold);margin:0 6px}
+.ayah .fill{color:var(--ok)}
+.ayah .miss{color:var(--gold2);text-decoration:underline 1px;text-underline-offset:10px}
+.ayah .num{color:var(--gold);font-size:.8em;margin:0 4px}
+.ayah .next{display:block;margin-top:6px}
+.ayah .rest{color:#6f6b62}
+.listen{font-size:13px;color:var(--gold2);min-height:1.5em}
+.pause{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;min-height:36px}
+.bar{height:3px;background:#2a2a31;border-radius:2px;margin:2px auto 16px;width:78%;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:100%}
+.opts{display:grid;gap:10px;text-align:start}
+.opt{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:58px;width:100%;transition:opacity .25s,background .2s}
+.opt .n{color:var(--gold);font-weight:700;width:14px;flex:none}
+.opt .ar{flex:1;font-size:clamp(19px,5.2vw,24px);line-height:1.9;text-align:center}
+.opt .mk{width:18px;flex:none;color:var(--ok)}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.opt.dim{opacity:.32}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--gold);color:#1a1405;display:grid;place-items:center;margin:8px auto 6px}
+.mic svg{width:38px;height:38px}
+.mic.on{background:var(--bad);color:#fff;animation:pulse 1.4s infinite}
+.mic:disabled{opacity:.35}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(226,89,111,.5)}70%{box-shadow:0 0 0 18px rgba(226,89,111,0)}100%{box-shadow:0 0 0 0 rgba(226,89,111,0)}}
+.heard{min-height:2.2em;color:var(--mute);font-size:20px;line-height:1.8;margin:6px 0}
+.status{font-size:14px;color:var(--mute);min-height:1.4em}
+.marks{font-size:clamp(20px,5.6vw,26px);line-height:2;margin:6px 0}
+.marks .y{color:var(--ok)}.marks .x{color:var(--bad);text-decoration:underline dotted}
+.verdict{font-weight:700;font-size:18px;margin:6px 0}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.note{background:#1a1712;border:1px solid #3a3220;color:#d9cfb6;border-radius:12px;padding:12px 14px;font-size:14px;text-align:start;margin-top:12px}
+.typed{display:flex;gap:8px;margin-top:10px}
+.typed input{direction:rtl;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:start;margin-top:14px}
+.card h3{margin:0 0 6px;font-size:13px;color:var(--gold);font-weight:700}
+.card h3 small{color:var(--mute);font-weight:500;margin-inline-start:6px}
+.card p{margin:4px 0;font-size:15px;line-height:1.6}
+.card .tt{font-size:18px;font-family:"Amiri Quran",serif;direction:rtl;color:var(--gold2)}
+.la{margin:8px 0;padding-top:8px;border-top:1px solid var(--line)}
+.la:first-of-type{border-top:0;padding-top:0}
+.la .r{font-size:12px;color:var(--mute)}
+.la .ar{font-size:20px;line-height:2}
+.la .d{color:var(--gold2);background:#2c2410;border-radius:4px;padding:0 2px}
+.la .c{color:#5f5b53}
+.la.you .r::after{content:" · your pick";color:var(--bad)}
+textarea{min-height:80px;resize:vertical;font-size:15px}
+.toast{visibility:hidden;position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-90px);background:var(--gold);color:#1a1405;font-weight:700;border-radius:999px;padding:10px 20px;display:flex;align-items:center;gap:8px;transition:transform .35s;z-index:9}
+.toast.on{visibility:visible;transform:translateX(-50%) translateY(0)}
+.toast svg{width:18px;height:18px}
+</style>
+<main class="wrap" id="quiz" hidden>
+  <div class="top"><button id="quit">✕ Quit</button><div class="dots" id="dots"></div><span class="flame" id="streak" title="Right in a row"><svg><use href="#fl"/></svg><span id="streakN">0</span></span></div>
+  <div class="meta"><span class="pill" id="lvlPill"></span><button class="link" id="playBtn" hidden>▶ Listen</button></div>
+  <div class="eyebrow" id="qHead" style="margin-top:12px">Finish the ayah</div>
+  <div class="ref" id="ref"></div>
+  <div class="ayah ar" id="ayah"></div>
+  <div class="listen" id="listenTxt"></div>
+  <button class="pause" id="pause" hidden>❚❚ <span id="pauseTxt">Pause for more time</span></button>
+  <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+
+  <div class="opts" id="opts"></div>
+
+  <div id="recite" hidden>
+    <button class="mic" id="mic" aria-label="Start reciting"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
+    <div class="status" id="status"></div>
+    <div class="heard ar" id="heard"></div>
+    <div id="result"></div>
+    <div class="ctrl" id="selfBtns" hidden><button class="btn" id="selfOk">✓ I had it</button><button class="btn" id="selfBad">✗ I missed it</button></div>
+    <div class="ctrl" id="reciteLinks"><button class="link" id="reveal">Show the answer</button><button class="link" id="typeIt">Type instead</button></div>
+    <div class="typed" id="typedRow" hidden><input type="text" id="typed" lang="ar" placeholder="اكتب التكملة" aria-label="Type the missing words"><button class="btn" id="typedGo">Check</button></div>
+    <div class="note" id="micNote" hidden></div>
+  </div>
+
+  <div id="after"></div>
+  <div class="ctrl"><button class="btn gold" id="next" hidden>Next</button></div>
+</main>
+
+<style>
+#done{text-align:center}
+.score{display:inline-block;background:var(--gold);color:#1a1405;border-radius:999px;padding:6px 20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:15px;margin-top:20px}
+.big{font-size:64px;font-weight:700;line-height:1;margin:18px 0 4px}
+.big small{font-size:26px;color:var(--mute)}
+.list{text-align:start;margin-top:22px;display:grid;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px}
+.item .m{font-weight:700}.item .m.ok{color:var(--ok)}.item .m.bad{color:var(--bad)}
+.item .r{color:var(--mute);font-size:13px}
+.item .ar{grid-column:2;font-size:20px;line-height:1.9}
+</style>
+<main class="wrap" id="done" hidden>
+  <div class="score">Your score</div>
+  <div class="big" id="bigScore"></div>
+  <div class="hint" id="doneHint"></div>
+  <div class="ctrl"><button class="btn gold" id="again">New quiz, same settings</button><button class="btn" id="retryMissed">Retry the ones I missed</button><button class="btn" id="settings">Change settings</button></div>
+  <div class="list" id="list"></div>
+</main>
+<div class="toast" id="toast"><svg><use href="#fl"/></svg><span id="toastTxt"></span></div>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const TH = { lenient: 0.65, normal: 0.75, strict: 0.85 };
+const LV = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+const RECITERS = [[7,'Mishary Alafasy'],[6,'Mahmoud Khalil Al-Husary'],[9,'Muhammad Siddiq Al-Minshawi'],[3,'Abdur-Rahman As-Sudais'],[10,"Sa'ud Ash-Shuraim"],[97,'Yasser Ad-Dossari'],[4,'Abu Bakr Ash-Shatri'],[5,'Hani Ar-Rifai'],[2,'AbdulBaset AbdulSamad (murattal)'],[1,'AbdulBaset AbdulSamad (mujawwad)'],[161,'Khalifah Al-Tunaiji'],[12,'Al-Husary (teaching, slow)']];
+
+// ---------- storage ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('fta.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('fta.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const S = Object.assign({
+  mode: 'standard', dm: 'single', level: 'medium', count: 10,
+  blocks: [{ n: 4, level: 'easy' }, { n: 4, level: 'hard' }, { n: 4, level: 'easy' }],
+  ans: 'mc', rt: 'surah', from: [5, 1], to: [5, 120], div: 1,
+  reciter: 7, timer: 25, order: 'random', strict: 'normal', autoplay: true, listenFirst: false
+}, store.get('settings', {}));
+const save = () => store.set('settings', S);
+let ST = store.get('stats', { best: 0, lastDay: '', days: 0, right: 0, total: 0 });
+let MISS = store.get('miss', {});     // "s:a" -> {m: misses, ok: right in a row since}
+let NOTES = store.get('notes', {});   // "s:a" -> text
+
+let CH = [], DIV = {}, TIPS = [], ready = false, quiz = null;
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+
+// ---------- setup ----------
+function paintStats() {
+  const alive = ST.lastDay === today() || ST.lastDay === yesterday();
+  $('stDay').textContent = alive ? ST.days : 0;
+  $('stBest').textContent = ST.best;
+  $('stAcc').textContent = ST.total ? Math.round(ST.right / ST.total * 100) + '%' : '–';
+  const n = Object.keys(MISS).length;
+  $('reviewBox').hidden = !n;
+  $('reviewTxt').textContent = n + (n === 1 ? ' ayah' : ' ayahs') + ' you missed are waiting for review.';
+}
+function pressed(id, v) { $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); }
+const blockTotal = () => S.blocks.reduce((t, b) => t + b.n, 0);
+function paintBlocks() {
+  let q = 1;
+  $('blocks').innerHTML = S.blocks.map((b, i) => {
+    const lab = 'Q' + q + (b.n > 1 ? '–' + (q + b.n - 1) : ''); q += b.n;
+    return '<div class="blk"><span class="q">' + lab + '</span><input type="number" min="1" max="30" value="' + b.n + '" data-i="' + i + '" aria-label="Questions in block ' + (i + 1) + '">' +
+      '<select data-i="' + i + '" aria-label="Difficulty of block ' + (i + 1) + '">' + ['easy', 'medium', 'hard'].map(l => '<option value="' + l + '"' + (l === b.level ? ' selected' : '') + '>' + LV[l] + '</option>').join('') + '</select>' +
+      '<button data-i="' + i + '" aria-label="Remove block"' + (S.blocks.length < 2 ? ' hidden' : '') + '>✕</button></div>';
+  }).join('');
+}
+function paintSetup() {
+  pressed('modeBtns', S.mode); pressed('dmBtns', S.dm); pressed('lvlBtns', S.level); pressed('ansBtns', S.ans); pressed('rtBtns', S.rt);
+  $('singleBox').hidden = S.dm !== 'single'; $('mixBox').hidden = S.dm !== 'mix';
+  $('count').value = S.count; paintBlocks();
+  $('lvlHint').textContent = S.dm === 'mix'
+    ? blockTotal() + ' questions. Easy: 1–4 words to finish, distinctive endings. Medium: 4–8 words. Hard: 8–12 words, focused on mutashabihat.'
+    : { easy: 'Distinctive endings, 1–4 words to finish. Options are close but never obvious.', medium: 'A mix of endings, 4–8 words to finish.', hard: 'Focuses on mutashabihat (look-alike endings), 8–12 words to finish, with the closest look-alikes as options.' }[S.level];
+  $('ansHint').textContent = S.ans === 'recite' ? 'Options are hidden. Tap the mic and recite; works in Chrome and Safari.' : 'Four options, one correct. The others are real endings from elsewhere in the Quran.';
+  $('strictWrap').style.visibility = S.ans === 'recite' ? 'visible' : 'hidden';
+  $('surahBox').hidden = S.rt !== 'surah'; $('divBox').hidden = S.rt === 'surah';
+  if (ready) {
+    $('fromS').value = S.from[0]; $('toS').value = S.to[0]; $('fromA').value = S.from[1]; $('toA').value = S.to[1];
+    if (S.rt !== 'surah') {
+      const list = DIV[S.rt];
+      $('divSel').innerHTML = list.map((r, i) => '<option value="' + (i + 1) + '">' + ({ juz: 'Juz ', hizb: 'Hizb ', manzil: 'Manzil ' })[S.rt] + (i + 1) + ' · ' + esc(CH[r[0][0] - 1][1]) + ' ' + r[0][1] + '</option>').join('');
+      S.div = Math.min(S.div, list.length); $('divSel').value = S.div;
+      const r = list[S.div - 1];
+      $('divHint').textContent = 'From ' + CH[r[0][0] - 1][1] + ' ' + r[0][1] + ' to ' + CH[r[1][0] - 1][1] + ' ' + r[1][1];
+    }
+  }
+  $('reciter').value = S.reciter; $('timer').value = S.timer; $('order').value = S.order; $('strict').value = S.strict;
+  $('autoplay').checked = S.autoplay; $('listenFirst').checked = S.listenFirst;
+}
+function range() {
+  if (S.rt === 'surah') return [S.from, S.to];
+  const r = DIV[S.rt][S.div - 1]; return [r[0], r[1]];
+}
+function clampRange() {
+  const fix = r => { const s = Math.min(114, Math.max(1, r[0] | 0)); return [s, Math.min(CH[s - 1][2], Math.max(1, r[1] | 0))]; };
+  S.from = fix(S.from); S.to = fix(S.to);
+}
+function bindSetup() {
+  const seg = (id, key, num) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; save(); paintSetup(); });
+  seg('modeBtns', 'mode'); seg('dmBtns', 'dm'); seg('lvlBtns', 'level'); seg('ansBtns', 'ans'); seg('rtBtns', 'rt');
+  $('count').onchange = () => { S.count = Math.max(1, Math.min(60, +$('count').value || 10)); save(); paintSetup(); };
+  $('blocks').addEventListener('change', e => {
+    const i = +e.target.dataset.i;
+    if (e.target.tagName === 'INPUT') S.blocks[i].n = Math.max(1, Math.min(30, +e.target.value || 1));
+    else S.blocks[i].level = e.target.value;
+    save(); paintSetup();
+  });
+  $('blocks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.blocks.splice(+b.dataset.i, 1); save(); paintSetup(); } });
+  $('addBlk').onclick = () => { S.blocks.push({ n: 4, level: 'medium' }); save(); paintSetup(); };
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    S.blocks = b.dataset.p === 'warm' ? [{ n: 4, level: 'easy' }, { n: 4, level: 'hard' }, { n: 4, level: 'easy' }] : [{ n: 4, level: 'easy' }, { n: 4, level: 'medium' }, { n: 4, level: 'hard' }];
+    save(); paintSetup();
+  });
+  $('fromS').onchange = () => { S.from = [+$('fromS').value, 1]; if (S.to[0] <= S.from[0]) S.to = [S.from[0], CH[S.from[0] - 1][2]]; save(); paintSetup(); };
+  $('toS').onchange = () => { S.to = [+$('toS').value, CH[+$('toS').value - 1][2]]; save(); paintSetup(); };
+  $('fromA').onchange = () => { S.from[1] = +$('fromA').value; clampRange(); save(); paintSetup(); };
+  $('toA').onchange = () => { S.to[1] = +$('toA').value; clampRange(); save(); paintSetup(); };
+  $('wholeSurah').onclick = () => { S.from = [S.from[0], 1]; S.to = [S.from[0], CH[S.from[0] - 1][2]]; save(); paintSetup(); };
+  $('divSel').onchange = () => { S.div = +$('divSel').value; save(); paintSetup(); };
+  for (const [id, k, num] of [['reciter', 'reciter', 1], ['timer', 'timer', 1], ['order', 'order'], ['strict', 'strict']])
+    $(id).onchange = () => { S[k] = num ? +$(id).value : $(id).value; save(); };
+  $('autoplay').onchange = () => { S.autoplay = $('autoplay').checked; save(); };
+  $('listenFirst').onchange = () => { S.listenFirst = $('listenFirst').checked; save(); };
+  $('start').onclick = () => startQuiz();
+  $('reviewGo').onclick = () => startQuiz(Object.keys(MISS).sort((a, b) => MISS[b].m - MISS[a].m).slice(0, 15));
+}
+
+// ---------- quiz ----------
+function show(v) { for (const id of ['setup', 'quiz', 'done']) $(id).hidden = id !== v; window.scrollTo(0, 0); if (v === 'setup') paintStats(); }
+function startQuiz(refs) {
+  $('setupErr').textContent = '';
+  if (!ready) { $('setupErr').textContent = 'Still loading the Quran text…'; return; }
+  unlockAudio();
+  $('start').disabled = true; $('start').textContent = 'Preparing questions…';
+  setTimeout(() => {
+    try {
+      const [from, to] = range();
+      const blocks = S.dm === 'mix' ? S.blocks.map(b => ({ ...b })) : [{ n: S.count, level: S.level }];
+      const cfg = { from, to, mode: S.mode, blocks, order: S.order, seed: Date.now(), prefer: Object.keys(MISS) };
+      let qs;
+      if (refs) {
+        qs = [];
+        refs.forEach((r, i) => { const [s, a] = r.split(':').map(Number); const lvl = blocks[Math.min(blocks.length - 1, Math.floor(i / Math.max(1, Math.ceil(refs.length / blocks.length))))].level; qs.push(...Engine.build({ ...cfg, from: [s, a], to: [s, a], blocks: [{ n: 1, level: lvl }], prefer: [] })); });
+        if (!qs.length) throw new Error('None of those ayahs can be asked in this mode.');
+      } else qs = Engine.build(cfg);
+      quiz = { qs, i: 0, step: 0, results: qs.map(() => []), ans: S.ans, mode: S.mode, streak: 0, locked: false };
+      show('quiz'); renderQ();
+    } catch (e) { $('setupErr').textContent = e.message; show('setup'); }
+    $('start').disabled = false; $('start').textContent = 'Start';
+  }, 30);
+}
+const cur = () => quiz.qs[quiz.i];
+const surahName = s => CH[s - 1][1];
+function paintDots() {
+  $('dots').innerHTML = quiz.qs.map((q, i) => {
+    const r = quiz.results[i], done = r.length === q.steps.length;
+    return '<i class="' + (i === quiz.i && !done ? 'cur' : done ? (r.every(Boolean) ? 'ok' : 'bad') : '') + '"></i>';
+  }).join('');
+  $('streakN').textContent = quiz.streak;
+}
+function ayahHTML(q, o) {
+  o = o || {};
+  const fill = (st, v) => v ? '<span class="' + (v === 'ok' ? 'fill' : 'miss') + '">' + esc(st.answerU) + '</span>' : '<span class="blank"></span>';
+  let h = '';
+  if (q.prevU) h += '<span class="prev">' + esc(q.prevU) + ' <span class="num">' + arNum(q.prevA) + '</span></span>';
+  h += esc(q.shownU) + ' ' + fill(q.steps[0], o.f1) + ' <span class="num">﴿' + arNum(q.a) + '﴾</span>';
+  const st2 = q.steps[1];
+  if (st2 && o.next) h += '<span class="next">' + fill(st2, o.f2) + (o.f2 && st2.restU ? ' <span class="rest">' + esc(st2.restU) + '</span>' : ' …') + ' <span class="num">﴿' + arNum(st2.a) + '﴾</span></span>';
+  return h;
+}
+const mark = v => v === undefined ? null : v ? 'ok' : 'bad';
+function renderQ() {
+  const q = cur(), st = q.steps[quiz.step];
+  stopListening(true); stopAudio();
+  quiz.locked = false;
+  paintDots();
+  $('lvlPill').textContent = LV[q.level];
+  const recite = quiz.ans === 'recite';
+  $('qHead').textContent = recite && q.steps.length > 1 ? 'Finish & continue' : st.kind === 'next' ? 'Continue the next ayah' : 'Finish the ayah';
+  $('ref').textContent = surahName(q.s) + ' · ' + (st.kind === 'next' ? st.a : q.a);
+  $('next').hidden = true; $('after').innerHTML = ''; $('listenTxt').textContent = '';
+  $('playBtn').hidden = true;
+  if (recite) {
+    $('ayah').innerHTML = ayahHTML(q, { next: q.steps.length > 1 });
+    $('opts').hidden = true; $('recite').hidden = false; resetRecite();
+  } else {
+    $('ayah').innerHTML = st.kind === 'next' ? ayahHTML(q, { f1: mark(quiz.results[quiz.i][0]), next: true }) : ayahHTML(q);
+    $('recite').hidden = true; $('opts').hidden = false;
+    $('opts').innerHTML = st.options.map((o, i) => '<button class="opt" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="ar">' + esc(o.u) + '</span><span class="mk"></span></button>').join('');
+  }
+  startTimer();
+  if (S.listenFirst && quiz.step === 0) listenToBlank(q);
+}
+function record(ok) {
+  quiz.streak = ok ? quiz.streak + 1 : 0;
+  ST.total++; if (ok) ST.right++;
+  if (quiz.streak > ST.best) ST.best = quiz.streak;
+  quiz.maxRun = Math.max(quiz.maxRun || 0, quiz.streak);
+  store.set('stats', ST);
+  if (ok && [5, 10, 15, 20, 30, 40, 50].includes(quiz.streak)) toast(quiz.streak + ' in a row!' + (quiz.streak === ST.best && quiz.streak >= 10 ? ' New best' : ''));
+}
+function trackAyah(q) {
+  const k = q.s + ':' + q.a, ok = quiz.results[quiz.i].every(Boolean);
+  if (!ok) MISS[k] = { m: ((MISS[k] || {}).m || 0) + 1, ok: 0 };
+  else if (MISS[k]) { MISS[k].ok++; if (MISS[k].ok >= 3) delete MISS[k]; }
+  store.set('miss', MISS);
+}
+function answerMC(i) {
+  const q = cur(), st = q.steps[quiz.step];
+  if (quiz.locked) return; quiz.locked = true; stopTimer(); stopAudio();
+  const ok = i >= 0 && st.options[i].ok;
+  quiz.results[quiz.i][quiz.step] = ok; record(ok);
+  $('opts').querySelectorAll('.opt').forEach((b, j) => {
+    const o = st.options[j];
+    if (o.ok) { b.classList.add('right'); b.querySelector('.mk').textContent = '✓'; }
+    else if (j === i) { b.classList.add('wrong'); b.querySelector('.mk').textContent = '✗'; }
+    else b.classList.add('dim');
+  });
+  const r = quiz.results[quiz.i];
+  $('ayah').innerHTML = st.kind === 'end' ? ayahHTML(q, { f1: mark(r[0]) }) : ayahHTML(q, { f1: mark(r[0]), next: true, f2: mark(r[1]) });
+  if (quiz.step === q.steps.length - 1) trackAyah(q);
+  paintDots();
+  const pick = i >= 0 && !ok ? st.options[i].ref : null;
+  afterAnswer(st, ok, pick);
+}
+function afterAnswer(st, ok, confusedRef) {
+  const q = cur();
+  const last = quiz.i === quiz.qs.length - 1 && (quiz.ans === 'recite' || quiz.step === q.steps.length - 1);
+  $('next').hidden = false;
+  $('next').textContent = last ? 'See score' : (quiz.ans === 'mc' && quiz.step < q.steps.length - 1) ? 'Continue to next ayah' : 'Next';
+  // what to play: this ayah (and the next one in Wasl recitation)
+  quiz.play = quiz.ans === 'recite' && q.steps.length > 1 ? [[q.s, q.a], [q.steps[1].s, q.steps[1].a]] : [[st.s, st.a]];
+  $('playBtn').hidden = false;
+  if (S.autoplay) playVerses(quiz.play);
+  renderAfter(st, ok, confusedRef);
+  $('next').focus({ preventScroll: true });
+}
+// tips, look-alikes, notes
+function renderAfter(st, ok, confusedRef) {
+  const q = cur();
+  const refs = new Set([st.s + ':' + st.a]); if (confusedRef) refs.add(confusedRef);
+  if (st.kind === 'end') refs.add(q.s + ':' + q.a);
+  let h = '';
+  if (confusedRef && confusedRef !== st.s + ':' + st.a) {
+    const d = Engine.diffAyahs(st.s + ':' + st.a, confusedRef, st.kind === 'next' ? st.m : q.k, st.kind === 'next' ? 'start' : 'end');
+    h += '<div class="card"><h3>Look-alikes<small>the differences are highlighted</small></h3>' + d.map((x, i) => {
+      const [s, a] = x.ref.split(':');
+      return '<div class="la' + (i ? ' you' : '') + '"><div class="r">' + esc(surahName(+s)) + ' ' + a + '</div><div class="ar">' + x.U.map((w, j) => x.st[j] === 'ctx' ? '<span class="c">' + esc(w) + '</span>' : x.st[j] === 'same' ? esc(w) : '<span class="d">' + esc(w) + '</span>').join(' ') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  const tips = TIPS.filter(t => t.refs.some(r => refs.has(r)));
+  for (const t of tips) h += '<div class="card"><h3>' + (t.kind === 'reason' ? 'Tip from the commentators' : 'Spot the difference') + '</h3><p class="tt">' + esc(t.title) + '</p><p>' + esc(t.tip) + '</p><p class="hint" style="margin:6px 0 0">Written in my own words from the classical books on mutashabihat. Check with your teacher.</p></div>';
+  const key = q.s + ':' + q.a;
+  h += '<div class="card" id="noteCard"><h3>Your note<small>' + esc(surahName(q.s)) + ' ' + q.a + '</small></h3>' +
+    (NOTES[key] ? '<p id="noteTxt">' + esc(NOTES[key]) + '</p>' : '<p class="hint" id="noteTxt" style="margin:0">Add your own trick for remembering this ending. It shows up whenever this ayah comes back.</p>') +
+    '<div id="noteEdit" hidden><textarea id="noteIn" aria-label="Your note">' + esc(NOTES[key] || '') + '</textarea><div class="ctrl" style="justify-content:flex-start;margin-top:8px"><button class="btn gold" id="noteSave">Save note</button></div></div>' +
+    '<button class="link" id="noteBtn">' + (NOTES[key] ? 'Edit note' : '+ Add a note') + '</button></div>';
+  $('after').innerHTML = h;
+  $('noteBtn').onclick = () => { $('noteEdit').hidden = false; $('noteBtn').hidden = true; $('noteIn').focus(); };
+  $('noteSave').onclick = () => {
+    const v = $('noteIn').value.trim();
+    if (v) NOTES[key] = v; else delete NOTES[key];
+    store.set('notes', NOTES);
+    $('noteTxt').textContent = v || 'No note.'; $('noteTxt').className = ''; $('noteEdit').hidden = true; $('noteBtn').hidden = false; $('noteBtn').textContent = 'Edit note';
+  };
+}
+function nextQ() {
+  const q = cur();
+  if (quiz.ans === 'mc' && quiz.step < q.steps.length - 1) { quiz.step++; renderQ(); return; }
+  quiz.step = 0;
+  if (quiz.i < quiz.qs.length - 1) { quiz.i++; renderQ(); } else finish();
+}
+function finish() {
+  stopTimer(); stopListening(true); stopAudio();
+  const t = today();
+  if (ST.lastDay !== t) { ST.days = ST.lastDay === yesterday() ? ST.days + 1 : 1; ST.lastDay = t; store.set('stats', ST); }
+  const tot = quiz.qs.reduce((s, q) => s + q.steps.length, 0);
+  const got = quiz.results.reduce((s, r) => s + r.filter(Boolean).length, 0);
+  $('bigScore').innerHTML = got + '<small>/' + tot + '</small>';
+  $('doneHint').textContent = 'Best run this quiz: ' + (quiz.maxRun || 0) + ' · Days in a row: ' + ST.days + (quiz.mode === 'wasl' ? ' · One point per ending and per next-ayah opening.' : '');
+  $('list').innerHTML = quiz.qs.map((q, i) => {
+    const r = quiz.results[i], ok = r.length && r.every(Boolean);
+    return '<div class="item"><span class="m ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓' : '✗') + '</span><span class="r">' + esc(surahName(q.s)) + ' ' + q.a + (q.steps[1] ? '–' + q.steps[1].a : '') + ' · ' + LV[q.level] + '</span><span class="ar">' + esc(q.steps.map(s => s.answerU).join('  ·  ')) + '</span></div>';
+  }).join('');
+  $('retryMissed').hidden = !quiz.results.some(r => !r.length || !r.every(Boolean));
+  show('done');
+}
+function toast(t) { $('toastTxt').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2200); }
+
+// ---------- timer ----------
+let tmr = null, tLeft = 0, tPaused = false;
+function startTimer() {
+  stopTimer(); tPaused = false;
+  const on = S.timer > 0;
+  $('bar').hidden = !on; $('pause').hidden = !on; $('pauseTxt').textContent = 'Pause for more time';
+  if (!on) return;
+  const total = tLeft = S.timer * (quiz.ans === 'recite' ? 1.6 : 1) * 1000;
+  $('barFill').style.width = '100%';
+  let last = performance.now();
+  tmr = setInterval(() => {
+    const now = performance.now();
+    if (!tPaused && !listening && audio.paused) tLeft -= now - last;   // the clock waits while the reciter plays or you recite
+    last = now;
+    $('barFill').style.width = Math.max(0, tLeft / total * 100) + '%';
+    if (tLeft <= 0) { stopTimer(); timeUp(); }
+  }, 100);
+}
+function stopTimer() { clearInterval(tmr); tmr = null; }
+function timeUp() { if (quiz.ans === 'mc') answerMC(-1); else { revealRecite(); $('status').textContent = 'Time is up. Did you have it?'; } }
+
+// ---------- recitation ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, finals = [], interim = [];
+function resetRecite() {
+  $('heard').textContent = ''; $('result').innerHTML = ''; $('selfBtns').hidden = true; $('micNote').hidden = true;
+  $('typedRow').hidden = true; $('typed').value = ''; $('reciteLinks').hidden = false;
+  $('mic').classList.remove('on'); $('mic').disabled = false;
+  $('status').textContent = cur().steps.length > 1 ? 'Tap and recite the ending, then carry on into the next ayah' : 'Tap and recite the missing part';
+  if (!SR) micUnavailable('This browser has no speech recognition.');
+}
+function micUnavailable(why) {
+  $('mic').disabled = true; $('micNote').hidden = false;
+  $('micNote').textContent = why + ' Voice checking works in Chrome (Android or computer) and Safari (iPhone). You can still recite aloud, tap Show the answer, and mark yourself.';
+}
+const check = tx => cur().steps.map(st => Engine.judge(tx, st.answerN, st.rivals, TH[S.strict], S.strict === 'lenient'));
+function combos(results) {
+  if (!results.length) return [];
+  const out = [];
+  for (let k = 0; k < 5; k++) out.push(results.map(a => a[Math.min(k, a.length - 1)]).join(' '));
+  return [...new Set(out)];
+}
+function startListening() {
+  if (!SR) return;
+  stopAudio();
+  try { rec = new SR(); rec.lang = 'ar-SA'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5; }
+  catch (e) { micUnavailable('Speech recognition could not start.'); return; }
+  finals = []; interim = [];
+  rec.onresult = ev => {
+    interim = [];
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i], alts = Array.from(r).map(a => a.transcript);
+      if (r.isFinal) finals.push(alts); else interim.push(alts);
+    }
+    const tx = combos(finals.concat(interim));
+    $('heard').textContent = tx[0] || '';
+    const res = check(tx);
+    if (res.every(r => r.ok)) grade(res);           // got it: stop straight away
+  };
+  rec.onerror = ev => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') micUnavailable('The microphone is not allowed here. Allow it in the browser’s site settings.');
+    else if (ev.error === 'audio-capture') micUnavailable('No microphone was found.');
+    else if (ev.error === 'no-speech') $('status').textContent = 'Didn’t hear anything. Tap and try again.';
+    else if (ev.error === 'network') $('status').textContent = 'The speech service needs internet. Try again.';
+  };
+  rec.onend = () => {
+    const was = listening; listening = false; $('mic').classList.remove('on');
+    if (!was || quiz.locked) return;
+    const tx = combos(finals.concat(interim));
+    if (tx.length && tx[0].trim()) grade(check(tx));
+    else $('status').textContent = 'Didn’t catch that. Tap and try again.';
+  };
+  try { rec.start(); listening = true; $('mic').classList.add('on'); $('status').textContent = 'Listening… tap again when you finish'; $('heard').textContent = ''; }
+  catch (e) { micUnavailable('Speech recognition could not start.'); }
+}
+function stopListening(silent) {
+  if (!rec) return;
+  if (silent) { rec.onend = null; rec.onresult = null; rec.onerror = null; listening = false; }
+  try { rec.stop(); } catch (e) {}
+  if (silent) { rec = null; $('mic').classList.remove('on'); }
+}
+function grade(res, selfMark) {
+  if (quiz.locked) return; quiz.locked = true; stopTimer(); stopListening(true);
+  const q = cur();
+  quiz.results[quiz.i] = selfMark != null ? q.steps.map(() => selfMark) : res.map(r => r.ok);
+  quiz.results[quiz.i].forEach(record);
+  trackAyah(q);
+  const r = quiz.results[quiz.i], okAll = r.every(Boolean);
+  $('ayah').innerHTML = ayahHTML(q, { f1: mark(r[0]), next: q.steps.length > 1, f2: mark(r[1]) });
+  let h = '<div class="verdict ' + (okAll ? 'ok' : 'bad') + '">' + (okAll ? 'Correct — ما شاء الله' : selfMark != null ? 'Marked as missed' : 'Not quite') + '</div>';
+  let confused = null;
+  if (res) {
+    res.forEach((x, i) => {
+      const w = q.steps[i].answerU.split(' '), m = x.marks.length === w.length ? x.marks : w.map(() => x.ok);
+      h += '<div class="marks ar">' + w.map((t, j) => '<span class="' + (m[j] ? 'y' : 'x') + '">' + esc(t) + '</span>').join(' ') + '</div>';
+      if (!x.ok && x.confusedRef) confused = confused || x.confusedRef;
+    });
+    if (confused) h += '<div class="status">That sounded closer to a look-alike ending; see below.</div>';
+    h += '<div class="status">Match: ' + res.map(x => Math.round(x.sim * 100) + '%').join(' · ') + ' (green = heard, red = missing or different)</div>';
+  }
+  $('result').innerHTML = h;
+  $('reciteLinks').hidden = true; $('typedRow').hidden = true; $('mic').disabled = true; $('status').textContent = '';
+  $('selfBtns').hidden = true;
+  if (res && !okAll) { $('selfBtns').hidden = false; $('selfBad').hidden = true; $('selfOk').textContent = '✓ I said it right — count it'; }
+  paintDots();
+  afterAnswer(q.steps[0], okAll, confused);
+}
+function revealRecite() {
+  stopListening(true); stopTimer();
+  const q = cur();
+  $('ayah').innerHTML = ayahHTML(q, { f1: 'ok', next: q.steps.length > 1, f2: 'ok' });
+  $('reciteLinks').hidden = true; $('typedRow').hidden = true; $('mic').disabled = true;
+  $('selfBtns').hidden = false; $('selfBad').hidden = false; $('selfOk').textContent = '✓ I had it';
+  $('status').textContent = 'Did you have it?';
+}
+function overrule() {   // the person says the machine was wrong
+  const q = cur();
+  quiz.results[quiz.i] = q.steps.map(() => true);
+  quiz.streak = quiz.streak + 1; if (quiz.streak > ST.best) ST.best = quiz.streak; quiz.maxRun = Math.max(quiz.maxRun || 0, quiz.streak);
+  ST.right += q.steps.length; store.set('stats', ST);
+  if (MISS[q.s + ':' + q.a]) { MISS[q.s + ':' + q.a].ok++; store.set('miss', MISS); }
+  $('ayah').innerHTML = ayahHTML(q, { f1: 'ok', next: q.steps.length > 1, f2: 'ok' });
+  $('selfBtns').hidden = true; $('status').textContent = 'Counted as correct.'; paintDots();
+}
+
+// ---------- audio (streamed from quran.com's audio servers) ----------
+const audio = new Audio(); audio.preload = 'auto';
+const timingCache = {};
+let stopAt = null, queue = [], playToken = 0;
+async function timings(ch) {
+  const key = S.reciter + ':' + ch;
+  if (!timingCache[key]) timingCache[key] = fetch('https://api.qurancdn.com/api/qdc/audio/reciters/' + S.reciter + '/audio_files?chapter=' + ch + '&segments=true')
+    .then(r => r.json()).then(d => {
+      const f = d.audio_files[0], v = {};
+      for (const t of f.verse_timings) v[+t.verse_key.split(':')[1]] = t;
+      return { url: f.audio_url, v };
+    }).catch(e => { delete timingCache[key]; throw e; });
+  return timingCache[key];
+}
+function unlockAudio() { try { audio.muted = true; const p = audio.play(); if (p) p.catch(() => {}).finally(() => { audio.pause(); audio.muted = false; }); } catch (e) {} }
+async function playSpan(ch, fromMs, toMs, token) {
+  const t = await timings(ch);
+  if (token !== playToken) return false;
+  if (audio.dataset.src !== t.url) { audio.src = t.url; audio.dataset.src = t.url; }
+  await new Promise(ok => { if (audio.readyState >= 1) ok(); else { audio.onloadedmetadata = ok; setTimeout(ok, 6000); } });
+  if (token !== playToken) return false;
+  audio.currentTime = fromMs / 1000; stopAt = toMs / 1000;
+  await audio.play();
+  return true;
+}
+audio.addEventListener('timeupdate', () => {
+  if (stopAt != null && audio.currentTime >= stopAt) {
+    audio.pause(); stopAt = null;
+    const nx = queue.shift(); if (nx) nx(); else audioDone();
+  }
+});
+audio.addEventListener('ended', () => { stopAt = null; audioDone(); });
+let onAudioDone = null;
+function audioDone() { $('playBtn').textContent = '▶ Listen'; if (onAudioDone) { const f = onAudioDone; onAudioDone = null; f(); } }
+function stopAudio() { playToken++; queue = []; stopAt = null; onAudioDone = null; try { audio.pause(); } catch (e) {} if ($('playBtn')) $('playBtn').textContent = '▶ Listen'; }
+async function playVerses(refs) {
+  stopAudio(); const token = playToken;
+  const steps = refs.map(([s, a]) => async () => {
+    try { const t = await timings(s); const v = t.v[a]; if (!v) throw 0; await playSpan(s, v.timestamp_from, v.timestamp_to, token); $('playBtn').textContent = '■ Stop'; }
+    catch (e) { audioDone(); }
+  });
+  const first = steps.shift(); queue = steps; first();
+}
+// play from the start of the ayah (or the ayah before, for very short ones) up to the first hidden word
+async function listenToBlank(q) {
+  stopAudio(); const token = playToken;
+  try {
+    const t = await timings(q.s); const v = t.v[q.a]; if (!v) return;
+    const seg = (v.segments || []).find(x => x[0] === q.steps[0].blankWord);
+    const until = seg ? seg[1] - 60 : null; if (!until) return;
+    const start = q.prevU && t.v[q.a - 1] ? t.v[q.a - 1].timestamp_from : v.timestamp_from;
+    $('listenTxt').textContent = 'Listen… the reciter stops at the blank';
+    onAudioDone = () => { $('listenTxt').textContent = 'Your turn — finish it'; };
+    if (await playSpan(q.s, start, until, token)) $('playBtn').hidden = false, $('playBtn').textContent = '■ Stop';
+  } catch (e) { $('listenTxt').textContent = 'Couldn’t load the recitation (check your connection).'; }
+}
+
+// ---------- events ----------
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answerMC(+b.dataset.i); });
+$('next').onclick = nextQ;
+$('quit').onclick = () => { stopTimer(); stopListening(true); stopAudio(); quiz = null; show('setup'); };
+$('pause').onclick = () => { tPaused = !tPaused; $('pauseTxt').textContent = tPaused ? 'Paused — tap to resume' : 'Pause for more time'; };
+$('playBtn').onclick = () => {
+  if (!audio.paused) { stopAudio(); return; }
+  if (quiz.locked && quiz.play) playVerses(quiz.play); else listenToBlank(cur());
+};
+$('mic').onclick = () => { if (listening) stopListening(); else startListening(); };
+$('reveal').onclick = revealRecite;
+$('selfOk').onclick = () => { if (!quiz.locked) { quiz.results[quiz.i] = []; grade(null, true); } else overrule(); };
+$('selfBad').onclick = () => grade(null, false);
+$('typeIt').onclick = () => { $('typedRow').hidden = false; $('typed').focus(); };
+$('typedGo').onclick = () => { const v = $('typed').value.trim(); if (v) grade(check([v])); };
+$('typed').addEventListener('keydown', e => { if (e.key === 'Enter') $('typedGo').click(); });
+$('again').onclick = () => startQuiz();
+$('retryMissed').onclick = () => startQuiz(quiz.qs.filter((q, i) => !quiz.results[i].length || !quiz.results[i].every(Boolean)).map(q => q.s + ':' + q.a));
+$('settings').onclick = () => show('setup');
+document.addEventListener('keydown', e => {
+  if ($('quiz').hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (/^[1-4]$/.test(e.key) && quiz.ans === 'mc' && !quiz.locked) answerMC(+e.key - 1);
+  if (e.key === 'Enter' && !$('next').hidden) { e.preventDefault(); nextQ(); }
+});
+window.FTA = { get quiz() { return quiz; } };
+
+// ---------- boot ----------
+bindSetup(); paintSetup(); paintStats();
+(async () => {
+  try {
+    const [qr, tips] = await Promise.all([fetch('quran.json').then(r => r.json()), fetch('tips.json').then(r => r.json()).catch(() => [])]);
+    Engine.load(qr); CH = qr.c; DIV = qr.d; TIPS = tips;
+    const opts = CH.map((c, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '. ' + esc(c[1]) + ' · ' + esc(c[0]) + '</option>').join('');
+    $('fromS').innerHTML = opts; $('toS').innerHTML = opts;
+    $('reciter').innerHTML = RECITERS.map(r => '<option value="' + r[0] + '">' + esc(r[1]) + '</option>').join('');
+    clampRange(); ready = true; paintSetup();
+  } catch (e) { $('setupErr').textContent = 'Could not load the Quran text. Check your connection and reload.'; }
+})();
+}
+</script>
+</body>
+</html>
